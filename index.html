@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>반도체 밸류체인 관계도</title>
+<style>
+:root{--bg:#0d1117;--card:#1c2128;--border:#30363d;--text:#e6edf3;--text2:#8b949e;--text3:#6e7681;--accent:#58a6ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.topbar{background:#161b22;border-bottom:1px solid var(--border);padding:14px 24px;position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.topbar-title{font-size:16px;font-weight:700}
+.topbar-sub{font-size:12px;color:var(--text2)}
+.search{margin-left:auto;padding:8px 14px;border-radius:6px;border:1px solid var(--border);background:#21262d;color:var(--text);font-size:14px;width:230px;outline:none}
+.search:focus{border-color:var(--accent)}
+.search::placeholder{color:var(--text3)}
+.clear-btn{padding:8px 14px;border-radius:6px;border:1px solid var(--border);background:none;color:var(--text2);font-size:13px;cursor:pointer}
+.clear-btn:hover{background:#21262d;color:var(--text)}
+.stats{display:flex;gap:20px;padding:12px 24px;border-bottom:1px solid var(--border);background:#161b22;flex-wrap:wrap}
+.stat .n{font-size:22px;font-weight:700;color:var(--accent)}
+.stat .l{font-size:12px;color:var(--text2)}
+.flow-section{padding:20px 24px;border-bottom:1px solid var(--border);background:#161b22}
+.flow-label{font-size:12px;color:var(--text2);margin-bottom:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.flow-main{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.flow-box{padding:9px 16px;border-radius:8px;font-size:13px;font-weight:600;border:1.5px solid;cursor:pointer;transition:all .15s;white-space:nowrap}
+.flow-box:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.flow-box.active{outline:2px solid white;outline-offset:2px}
+.flow-sep{font-size:20px;color:var(--text3)}
+.flow-end{padding:9px 14px;border-radius:8px;font-size:13px;border:1px dashed var(--text3);color:var(--text2)}
+.flow-sub-row{display:flex;gap:16px;flex-wrap:wrap}
+.flow-sub-item{display:flex;flex-direction:column;align-items:center;gap:3px}
+.flow-support-box{padding:7px 14px;border-radius:8px;font-size:12px;font-weight:600;border:1.5px dashed;cursor:pointer;transition:all .15s}
+.flow-support-box:hover{filter:brightness(1.15)}
+.flow-support-box.active{outline:2px solid white;outline-offset:2px}
+.flow-support-desc{font-size:11px;color:var(--text3)}
+.arrow-up{font-size:14px;color:var(--text3)}
+.main{padding:20px 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.cat{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:all .2s}
+.cat:hover{border-color:#58a6ff44;box-shadow:0 4px 16px rgba(88,166,255,.08)}
+.cat.dimmed{opacity:.2;pointer-events:none}
+.cat-hdr{padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.cat-title{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.cat-count{font-size:13px;padding:3px 9px;border-radius:10px;background:#21262d;color:var(--text2)}
+.cat-note{padding:8px 18px 0;font-size:12px;color:var(--text3);font-style:italic}
+.cat-body{padding:12px 18px 16px}
+.sub{margin-top:12px}
+.sub-title{font-size:13px;color:var(--text2);margin-bottom:7px;font-weight:600;display:flex;align-items:center;gap:5px}
+.sub-num{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:10px;font-weight:700;flex-shrink:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:5px 12px;border-radius:14px;font-size:14px;border:1px solid;cursor:pointer;transition:all .15s;white-space:nowrap;font-weight:500}
+.chip:hover{filter:brightness(1.2);transform:scale(1.04);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.chip.matched{outline:2px solid var(--accent);outline-offset:1px}
+.no-result{grid-column:1/-1;text-align:center;padding:60px;color:var(--text2);font-size:15px}
+.c-fab{background:#0d1f0d;border-color:#3B6D11;color:#73c44a}
+.c-foundry{background:#0d1f1a;border-color:#0d7a5f;color:#34d399}
+.c-front{background:#0a1828;border-color:#185FA5;color:#58a6ff}
+.c-mat{background:#1a1205;border-color:#854F0B;color:#d29922}
+.c-back{background:#1a0d2e;border-color:#534AB7;color:#a57ffe}
+.c-sub2{background:#2e100d;border-color:#993C1D;color:#f0855a}
+.hdr-fab{background:#0a1f0a} .title-fab{color:#73c44a} .chip-fab{background:#0a1a0a;border-color:#27500A;color:#73c44a} .num-fab{background:#27500A;color:#73c44a}
+.hdr-foundry{background:#071a14} .title-foundry{color:#34d399} .chip-foundry{background:#071a14;border-color:#065f46;color:#34d399} .num-foundry{background:#065f46;color:#34d399}
+.hdr-front{background:#0a1828} .title-front{color:#79c0ff} .chip-front{background:#0a1828;border-color:#0C447C;color:#79c0ff} .num-front{background:#0C447C;color:#79c0ff}
+.hdr-mat{background:#1a1205} .title-mat{color:#d29922} .chip-mat{background:#1a1205;border-color:#633806;color:#d29922} .num-mat{background:#633806;color:#d29922}
+.hdr-back{background:#14082e} .title-back{color:#c5a9ff} .chip-back{background:#14082e;border-color:#3C3489;color:#c5a9ff} .num-back{background:#3C3489;color:#c5a9ff}
+.hdr-sub2{background:#280a06} .title-sub2{color:#f0a090} .chip-sub2{background:#280a06;border-color:#712B13;color:#f0a090} .num-sub2{background:#712B13;color:#f0a090}
+
+/* ── 모달 ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;align-items:center;justify-content:center;padding:16px}
+.modal-bg.show{display:flex}
+.modal{background:#1c2128;border:1px solid var(--border);border-radius:14px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.6)}
+.modal::-webkit-scrollbar{width:4px}
+.modal::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.modal-hdr{padding:18px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:12px;position:sticky;top:0;background:#1c2128;z-index:1}
+.modal-name{font-size:24px;font-weight:800}
+.modal-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.modal-tag{font-size:11px;padding:2px 9px;border-radius:10px;border:1px solid}
+.modal-close{background:none;border:none;color:var(--text2);font-size:24px;cursor:pointer;flex-shrink:0;line-height:1}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:20px}
+.info-block{margin-bottom:16px}
+.info-label{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.info-text{font-size:14px;line-height:1.7;color:var(--text)}
+.points-list{list-style:none;padding:0}
+.points-list li{font-size:14px;line-height:1.65;color:var(--text);padding:3px 0 3px 18px;position:relative}
+.points-list li::before{content:"▸";position:absolute;left:0;color:var(--accent)}
+.risks-list li::before{color:#f87171}
+.customers-badge{display:inline-block;font-size:13px;background:#21262d;border:1px solid var(--border);border-radius:8px;padding:6px 12px;color:var(--text2)}
+.divider{height:1px;background:var(--border);margin:16px 0}
+.action-btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;border:none;transition:all .15s;white-space:nowrap}
+.btn-naver{background:#03c75a;color:white}
+.btn-naver:hover{background:#02b350}
+.btn-krx{background:#21262d;color:var(--text);border:1px solid var(--border)}
+.btn-krx:hover{background:#30363d}
+.no-data{text-align:center;padding:30px;color:var(--text2);font-size:14px}
+@media(max-width:600px){
+  .topbar,.main,.flow-section,.stats{padding:12px 14px}
+  .search{width:100%;margin-left:0}
+  .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="topbar-title">📡 국내 반도체 밸류체인 관계도</div>
+    <div class="topbar-sub">종목 클릭 → 투자정보 팝업 | 오프라인 완전 지원</div>
+  </div>
+  <input class="search" type="text" id="search" placeholder="🔍 종목명 검색..." oninput="doSearch(this.value)">
+  <button class="clear-btn" onclick="clearAll()">전체보기</button>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-total">0</div><div class="l">총 종목</div></div>
+  <div class="stat"><div class="n">6</div><div class="l">대분류</div></div>
+  <div class="stat"><div class="n">22</div><div class="l">소분류</div></div>
+</div>
+
+<div class="flow-section">
+  <div class="flow-label">⚡ 반도체 제조 공정 흐름 (클릭 필터)</div>
+  <div class="flow-main">
+    <div class="flow-box c-fab" id="flow-fab" onclick="filterFlow('fab')">💡 팹리스/설계</div>
+    <div class="flow-sep">→</div>
+    <div class="flow-box c-foundry" id="flow-foundry" onclick="filterFlow('foundry')">🏭 파운드리</div>
+    <div class="flow-sep">→</div>
+    <div class="flow-box c-back" id="flow-back" onclick="filterFlow('back')">🔧 후공정(OSAT)</div>
+    <div class="flow-sep">→</div>
+    <div class="flow-end">📦 완제품</div>
+  </div>
+  <div class="flow-sub-row">
+    <div class="flow-sub-item">
+      <div class="flow-support-box c-front" id="flow-front" onclick="filterFlow('front')">⚙️ 전공정 장비</div>
+      <div class="arrow-up">↑ 파운드리에 납품</div>
+    </div>
+    <div class="flow-sub-item">
+      <div class="flow-support-box c-mat" id="flow-mat" onclick="filterFlow('mat')">🧪 부품/소재</div>
+      <div class="arrow-up">↑ 전·후공정 공급</div>
+    </div>
+    <div class="flow-sub-item">
+      <div class="flow-support-box c-sub2" id="flow-sub2" onclick="filterFlow('sub2')">🔌 기판</div>
+      <div class="arrow-up">↑ 후공정 패키징</div>
+    </div>
+  </div>
+</div>
+
+<div class="main"><div class="grid" id="grid"></div></div>
+
+<!-- 모달 -->
+<div class="modal-bg" id="modalBg" onclick="closeBg(event)">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-name" id="mName"></div>
+        <div class="modal-tags" id="mTags"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="mBody"></div>
+  </div>
+</div>
+
+<script>
+const STOCK_INFO = {
+"제주반도체":{intro:"모바일·IoT 기기용 SRAM·DRAM·Flash 설계 전문 팹리스. 저전력 메모리 반도체 분야에서 경쟁력 보유.",role:"팹리스로서 자체 설계 후 TSMC·DB하이텍 등에 위탁 생산.",points:["IoT·웨어러블 기기 확대로 저전력 메모리 수요 증가","DRAM·SRAM·Flash 복합 설계 능력 보유"],risks:["TSMC 등 파운드리 가격 인상 시 원가 부담","중국 팹리스와의 가격 경쟁 심화"],customers:"삼성전자, LG전자, 중국 ODM 업체"},
+"LX세미콘":{intro:"TV·모니터·차량용 디스플레이 구동 IC(DDI) 설계 국내 1위 팹리스. LG그룹 계열.",role:"디스플레이 구동칩(DDI) 설계 → DB하이텍·TSMC 위탁 생산.",points:["LG디스플레이 독점 공급 구조로 안정적 매출","차량용 디스플레이 DDI 시장 확대 수혜"],risks:["LG디스플레이 실적 연동 리스크","중국 DDI 업체(화웨이 계열) 추격"],customers:"LG디스플레이, 中 패널 업체"},
+"파두":{intro:"AI 서버용 SSD 컨트롤러 칩 설계 팹리스. 국내 최초 SSD 컨트롤러 상장사.",role:"낸드플래시를 제어하는 SSD 컨트롤러 IC 설계 전문.",points:["AI 서버 증가로 엔터프라이즈 SSD 수요 급증","삼성·SK하이닉스 낸드 확장 시 동반 수혜"],risks:["초기 고객사 확보 지연 시 실적 변동성 큼","퀄컴·마벨 등 글로벌 업체와의 경쟁"],customers:"삼성전자, SK하이닉스 낸드 모듈 파트너"},
+"어보브반도체":{intro:"MCU(마이크로컨트롤러) 설계 전문 팹리스. 가전·IoT·가스미터 등 다양한 분야 공급.",role:"저전력 MCU 설계 → 파운드리 위탁 생산.",points:["가전·스마트홈·에너지 미터 시장 성장","국내 MCU 팹리스 중 점유율 1위"],risks:["STM·Renesas 등 글로벌 MCU 업체와 경쟁","범용 MCU 시장 가격 하락 압력"],customers:"삼성전자(가전), 중견 가전 업체"},
+"텔레칩스":{intro:"차량용 인포테인먼트(IVI) 시스템온칩(SoC) 전문 팹리스. AVN·클러스터용 칩 설계.",role:"차량용 멀티미디어 SoC 설계 → TSMC 위탁 생산.",points:["현대차·기아 AVN 시스템 납품으로 안정 매출","전장 반도체 수요 구조적 증가"],risks:["현대차그룹 의존도 높아 고객 집중 리스크","퀄컴·텍사스인스트루먼트와의 경쟁"],customers:"현대차, 기아, 현대모비스"},
+"퀄리타스반도체":{intro:"반도체 인터페이스 IP(PHY IP) 전문 기업. DDR·USB·PCIe 등 고속 인터페이스 IP 라이선스.",role:"팹리스가 칩 설계 시 사용하는 IP 블록 제공.",points:["AI 반도체·HBM 확산으로 고속 인터페이스 IP 수요 급증","라이선스 비즈니스로 낮은 원가 구조"],risks:["ARM·Cadence 등 글로벌 IP 기업과 경쟁","국내 팹리스 시장 규모 한계"],customers:"국내외 팹리스·종합반도체 업체"},
+"칩스앤미디어":{intro:"비디오 코덱 IP 전문 기업. H.264·HEVC·AV1 등 영상 압축 기술 IP 라이선스.",role:"SoC 설계사에 비디오 인코딩·디코딩 IP 블록 공급.",points:["OTT·스트리밍 시장 성장으로 영상 코덱 IP 수요 증가","글로벌 팹리스에 IP 공급 → 로열티 수익"],risks:["오픈소스 코덱 확산 시 IP 가치 희석","특정 고객 매출 집중 리스크"],customers:"삼성전자, 퀄컴, 미디어텍 등"},
+"오픈엣지테크놀로지":{intro:"AI 추론용 NPU IP 및 온디바이스 AI 반도체 IP 전문 기업.",role:"엣지 AI 칩에 탑재되는 NPU·메모리 컨트롤러 IP 공급.",points:["온디바이스 AI 확산으로 NPU IP 수요 급증","저전력 AI 추론 IP 분야 국내 선두"],risks:["ARM·퀄컴 자체 NPU IP 확대로 경쟁 심화","AI 반도체 시장 초기 단계 불확실성"],customers:"팹리스·자동차 반도체 설계사"},
+"가온칩스":{intro:"반도체 물리 설계(Physical Design) 전문 디자인하우스. TSMC 등 선단 공정 설계 지원.",role:"팹리스의 반도체 설계를 파운드리 공정에 맞게 변환 지원.",points:["TSMC 선단 공정(5nm·3nm) 설계 수요 증가","AI·HPC 칩 설계 수요 급증으로 수혜"],risks:["TSMC 공정 전환 속도에 따른 수주 변동","대형 팹리스 설계 내재화 시 외주 감소"],customers:"삼성전자, 국내 팹리스 업체"},
+"에이디테크놀로지":{intro:"반도체 설계 서비스(디자인하우스) 전문 기업. ASIC·SoC 풀 설계 서비스 제공.",role:"고객사 요구사항을 받아 칩 설계부터 마스크 제작까지 원스톱 제공.",points:["삼성 파운드리 공인 디자인하우스","AI·자동차 반도체 설계 수요 증가"],risks:["삼성 파운드리 실적에 연동","설계 인력 확보 경쟁 심화"],customers:"삼성전자(파운드리), 국내 팹리스"},
+"에이직랜드":{intro:"국내 대표 디자인하우스. 자동차·IoT·통신용 ASIC 설계 서비스 전문.",role:"고객 ASIC 설계 → 파운드리 양산까지 턴키 서비스 제공.",points:["차량용 반도체 ASIC 수요 증가로 수혜","삼성·TSMC 양쪽 공정 모두 지원"],risks:["경기 침체 시 고객사 ASIC 발주 지연","중소형 팹리스 고객 신용 리스크"],customers:"현대차, 국내외 통신장비 업체"},
+"DB하이텍":{intro:"국내 유일 시스템반도체 전문 파운드리. 8인치 웨이퍼 중심, 아날로그·전력반도체 특화.",role:"팹리스의 설계도를 받아 실제 반도체 웨이퍼를 제조하는 파운드리.",points:["아날로그·전력반도체 수요 구조적 증가","8인치 파운드리 공급 부족 수혜","전장용 반도체 수요 증가로 성장 지속"],risks:["12인치 선단 공정 대비 기술 격차","TSMC·글로벌파운드리와의 경쟁"],customers:"LX세미콘, 텔레칩스, 글로벌 팹리스"},
+"원익IPS":{intro:"반도체·디스플레이용 증착장비(CVD·ALD) 전문 기업. 삼성·SK 핵심 공급사.",role:"웨이퍼 표면에 박막을 형성하는 증착장비 공급.",points:["삼성·SK CAPEX 증가 시 직접 수혜","ALD 장비 국산화로 수입 대체 효과"],risks:["삼성·SK 투자 사이클 의존도 높음","AMAT·램리서치 등 글로벌 장비사와 경쟁"],customers:"삼성전자, SK하이닉스"},
+"유진테크":{intro:"반도체용 고온 산화·증착(Furnace·ALD) 장비 전문 기업.",role:"저압 화학기상증착(LPCVD) 및 열처리 장비 공급.",points:["NAND 층수 증가로 증착 공정 수요 급증","국내 유일 Furnace 장비 업체로 독점적 지위"],risks:["NAND 투자 사이클에 실적 연동","글로벌 경쟁사 장비 기술 추격"],customers:"삼성전자, SK하이닉스"},
+"주성엔지니어링":{intro:"CVD·ALD 증착 장비 및 디스플레이 장비 전문 기업.",role:"반도체 박막 증착 공정 장비 및 태양전지 장비 공급.",points:["삼성·SK 반도체 투자 확대 시 수혜","ALD 기술 경쟁력으로 EUV 후속 공정 수혜"],risks:["반도체·디스플레이 투자 사이클 동시 의존","중국 고객 매출 비중 규제 리스크"],customers:"삼성전자, SK하이닉스, 중국 CXMT"},
+"테스":{intro:"반도체용 CVD 증착 장비 전문 기업. 삼성전자 핵심 협력사.",role:"PECVD·LPCVD 장비로 반도체 절연막·도전막 증착 공정 담당.",points:["삼성전자 신규 반도체 라인 투자 시 수혜","고단 NAND 투자 증가로 CVD 장비 수요 확대"],risks:["삼성전자 단일 고객 의존도 높음","장비 수주 시차로 분기 실적 변동성"],customers:"삼성전자"},
+"AP시스템":{intro:"레이저 어닐링·디스플레이용 엑시머 레이저 장비 전문 기업.",role:"반도체 포토 공정 후 레이저 열처리 및 OLED 결정화 장비 공급.",points:["OLED 패널 확대로 디스플레이 장비 수요 증가","반도체 레이저 어닐링 장비 국산화"],risks:["디스플레이·반도체 동시 투자 사이클 의존","삼성디스플레이 의존도 높음"],customers:"삼성전자, 삼성디스플레이"},
+"에프에스티":{intro:"반도체 포토 공정용 펠리클(Pellicle) 및 포토마스크 관련 장비·소재 전문 기업.",role:"노광 공정에서 마스크를 오염으로부터 보호하는 펠리클 공급.",points:["EUV 펠리클 국산화 성공으로 독점 공급 가능성","EUV 장비 확대에 따른 펠리클 수요 급증"],risks:["EUV 펠리클 양산 기술 완성도 검증 필요","ASML·글로벌 업체 대비 점유율 낮음"],customers:"삼성전자, SK하이닉스"},
+"브이엠":{intro:"반도체 식각 장비 전문 기업. 드라이 식각 장비로 삼성·SK 공급.",role:"웨이퍼 식각 공정에서 불필요한 막을 선택적으로 제거하는 장비 공급.",points:["선단 공정 전환으로 식각 장비 횟수 증가","국내 식각 장비 국산화 선두"],risks:["램리서치(LAM Research) 등 글로벌 선두 업체와 기술 격차","대규모 투자 대비 초기 매출 인식 지연"],customers:"삼성전자, SK하이닉스"},
+"피에스케이":{intro:"반도체 포토레지스트(PR) 제거 및 세정 장비 전문 기업.",role:"식각 후 불필요한 PR 및 잔류물 제거 장비 공급.",points:["선단 공정 PR 제거 공정 횟수 증가","글로벌 점유율 확대 추세"],risks:["일부 고객 집중 리스크","글로벌 세정 장비사 경쟁 심화"],customers:"삼성전자, SK하이닉스, TSMC"},
+"피에스케이홀딩스":{intro:"피에스케이 지주사. 반도체 리플로우·세정 장비 계열사 보유.",role:"피에스케이 그룹 지주 구조로 반도체 세정·리플로우 장비 사업 영위.",points:["피에스케이 실적 성장에 연동된 가치 상승","그룹 시너지를 통한 고객군 확대"],risks:["지주사 할인 적용으로 순자산 대비 저평가 지속 가능","자회사 실적에 전적으로 의존"],customers:"삼성전자(자회사 통해 간접)"},
+"제우스":{intro:"습식 세정 장비 전문 기업. 반도체 웨이퍼 화학 세정 장비 공급.",role:"세정액을 이용해 웨이퍼 표면 오염물을 제거하는 습식 세정 장비 공급.",points:["DRAM·NAND 공정 세정 횟수 증가로 수요 확대","국내 습식 세정 장비 점유율 선두"],risks:["DNS·세스코 등 글로벌 업체와의 경쟁","반도체 투자 사이클에 실적 연동"],customers:"삼성전자, SK하이닉스"},
+"코미코":{intro:"반도체 장비 부품 세정·코팅 전문 기업. 증착·식각 장비 부품 리사이클링.",role:"전공정 장비(CVD·식각)의 내부 소모성 부품 세정·코팅·재생 서비스 제공.",points:["반도체 장비 가동률 상승 시 부품 소모 증가로 자동 수혜","경기 방어적 비즈니스 모델(유지·보수)"],risks:["신규 장비 도입 증가로 세정보다 교체 선호 시 수요 감소","중국 코미코 법인 리스크"],customers:"삼성전자, SK하이닉스, 해외 반도체 업체"},
+"이오테크닉스":{intro:"레이저 응용 장비 전문 기업. 반도체·PCB 레이저 마킹·커팅·어닐링 장비.",role:"반도체 어닐링(열처리) 공정 및 후공정 레이저 절단 장비 공급.",points:["반도체·PCB 레이저 공정 수요 증가","레이저 어닐링 국내 점유율 1위"],risks:["공정별 수요 분산으로 한 사이클에 집중 수혜 제한","환율 변동에 따른 수출 실적 변동"],customers:"삼성전자, SK하이닉스, 삼성전기"},
+"HPSP":{intro:"고압수소어닐링(HPA) 장비 전문 기업. 반도체 게이트 산화막 품질 향상 장비.",role:"고온·고압 수소 환경에서 반도체 산화막 결함을 제거하는 어닐링 장비 공급.",points:["HPA 장비 글로벌 독점 수준의 기술력","핀펫·GAA 등 선단 공정 전환으로 수요 급증"],risks:["단일 제품 집중 리스크","대형 장비사의 유사 기술 개발 가능성"],customers:"삼성전자, SK하이닉스, TSMC"},
+"케이씨텍":{intro:"CMP(화학기계연마) 장비 및 슬러리(연마재) 전문 기업.",role:"웨이퍼 표면 평탄화(CMP) 장비와 슬러리 소재 동시 공급.",points:["장비+소재 수직계열화로 안정적 수익구조","반도체 미세화 진행에 따라 CMP 공정 중요도 증가"],risks:["어플라이드머티리얼즈 CMP 장비와의 경쟁","슬러리 시장 진입 경쟁 업체 증가"],customers:"삼성전자, SK하이닉스"},
+"파크시스템스":{intro:"원자력현미경(AFM) 기반 나노 측정 장비 전문 기업.",role:"반도체 전공정의 나노 수준 표면 측정·검사 장비 공급.",points:["AFM 장비 글로벌 점유율 1위","EUV 공정 확대로 나노 수준 검사 중요도 증가"],risks:["고가 장비 특성상 구매 주기 길어 매출 불규칙","반도체 투자 집중 시기에 수주 쏠림"],customers:"삼성전자, SK하이닉스, TSMC, 인텔"},
+"넥스틴":{intro:"반도체 웨이퍼 표면 결함 검사 장비 전문 기업.",role:"전공정 중 웨이퍼 표면의 미세 결함을 광학적으로 검출하는 장비 공급.",points:["KLA(글로벌 1위) 대비 가격 경쟁력으로 국산화 진행","선단 공정 전환으로 결함 검사 중요도 증가"],risks:["KLA·어플라이드 등 글로벌 검사장비 업체와의 기술 격차","초기 고객사 확대 과정의 검증 기간"],customers:"삼성전자, SK하이닉스"},
+"오로스테크놀로지":{intro:"반도체 계측 장비 전문 기업. 웨이퍼 두께·패턴 측정 장비 공급.",role:"전공정 중 증착막 두께 등 계측 장비 공급.",points:["반도체 공정 미세화로 계측 장비 중요도 증가","국내 계측 장비 국산화 수혜"],risks:["KLA 등 글로벌 업체 대비 점유율 낮음","고객 승인 절차 장기화 리스크"],customers:"삼성전자, SK하이닉스"},
+"에스티아이":{intro:"반도체·디스플레이용 약액 공급 시스템 및 세정 장비 전문 기업.",role:"공정 약품을 정밀하게 공급·관리하는 케미컬 딜리버리 시스템 공급.",points:["반도체 공정 약품 종류 증가로 시스템 수요 확대","디스플레이·반도체 복수 고객군"],risks:["케미컬 딜리버리 장비 단가 하락 경쟁","삼성 의존도 높음"],customers:"삼성전자, 삼성디스플레이"},
+"GST":{intro:"반도체 공정 배기가스 처리 장비(스크러버) 전문 기업.",role:"반도체 제조 공정에서 발생하는 유해 가스를 정화하는 스크러버 장비 공급.",points:["반도체 친환경 규제 강화로 스크러버 수요 증가","글로벌 반도체 공장 증설 시 동반 수혜"],risks:["유니셈 등 국내 경쟁사와의 시장 경쟁","개별 장비 단가 하락 압력"],customers:"삼성전자, SK하이닉스, 글로벌 반도체 업체"},
+"유니셈":{intro:"반도체 스크러버(배기가스 처리) 및 칠러(냉각 시스템) 전문 기업.",role:"반도체 제조 환경 유지를 위한 가스 처리 및 온도 제어 장비 공급.",points:["반도체 FAB 증설마다 필수 부대장비로 수혜","스크러버+칠러 복합 공급으로 경쟁력"],risks:["GST 등 경쟁사와의 국내 시장 경쟁","부대장비 특성상 주장비보다 수주 후순위"],customers:"삼성전자, SK하이닉스"},
+"동진쎄미켐":{intro:"반도체·디스플레이용 포토레지스트(PR) 및 공정 소재 전문 기업.",role:"노광 공정에 사용되는 감광액(포토레지스트) 국내 1위 공급.",points:["EUV PR 국산화 추진으로 고부가 소재 성장","반도체·디스플레이 동시 공급"],risks:["JSR·신에쓰 등 일본 업체 대비 고급 PR 기술 격차","중국 반도체 투자 규제 시 중화권 매출 타격"],customers:"삼성전자, SK하이닉스, BOE"},
+"디엔에프":{intro:"반도체 High-k 절연막·금속 전극용 전구체(Precursor) 소재 전문 기업.",role:"ALD 공정의 핵심 소재인 금속 유기 전구체 공급.",points:["선단 공정(5nm 이하) ALD 확대로 전구체 수요 급증","특수 전구체 국산화로 일본 의존도 감소"],risks:["전구체는 공정별 커스터마이징 필요 → 고객 교체 시 매출 절벽","특정 고객 집중 리스크"],customers:"삼성전자, SK하이닉스"},
+"후성":{intro:"반도체·2차전지용 특수가스(NF3, HF 등) 전문 기업.",role:"반도체 챔버 세정에 필요한 NF3(삼불화질소) 등 특수 공정가스 공급.",points:["NF3 글로벌 점유율 1위 수준","2차전지 전해질 소재 사업 병행으로 성장 다각화"],risks:["NF3 가격 사이클 변동성","중국 NF3 업체의 가격 경쟁"],customers:"삼성전자, SK하이닉스, 중국 반도체 업체"},
+"원익머트리얼즈":{intro:"반도체 공정용 특수가스(WF6·SiH4·NH3 등) 전문 기업. 원익 그룹 계열.",role:"반도체 증착·식각 공정에 사용되는 고순도 특수 가스 공급.",points:["반도체 투자 확대 시 가스 소모량 증가로 수혜","그룹 내 반도체 소재 계열사 시너지"],risks:["가스 단가 인하 압력","원료 수입 의존도 높아 환율 리스크"],customers:"삼성전자, SK하이닉스"},
+"한솔케미칼":{intro:"반도체용 과산화수소(H2O2)·전구체·기능성 소재 전문 화학 기업.",role:"반도체 세정에 필요한 초고순도 과산화수소 및 ALD 전구체 공급.",points:["초고순도 H2O2 국내 점유율 1위","전구체 사업 확대로 고부가 소재 성장"],risks:["중국 화학 업체의 저가 공세","원재료 가격 변동 리스크"],customers:"삼성전자, SK하이닉스"},
+"솔브레인":{intro:"반도체 식각액·CMP 슬러리·2차전지 전해질 전문 기업.",role:"반도체 식각 공정의 습식 식각액 및 CMP 연마재(슬러리) 공급.",points:["HF 식각액 국내 독점에 가까운 공급 지위","2차전지 전해질 사업으로 성장 다각화"],risks:["고객사 레시피 변경 시 매출 변동","중국 소재 업체 추격"],customers:"삼성전자, SK하이닉스"},
+"레이크머티리얼즈":{intro:"반도체용 고순도 금속 유기 전구체 및 ALD 소재 전문 기업.",role:"선단 공정 ALD에 사용되는 루테늄·티타늄 등 금속 전구체 공급.",points:["루테늄 전구체 상용화 성공 → 선단 공정 핵심 소재","일본 수출규제 이후 국산화 수요 증가"],risks:["전구체 공정 검증에 장시간 소요","소규모 기업으로 양산 능력 확대 필요"],customers:"삼성전자, SK하이닉스"},
+"이앤에프테크놀로지":{intro:"반도체 식각액(불산·인산계) 및 고순도 화학 소재 전문 기업.",role:"반도체 습식 식각 공정용 고순도 불산·인산 계열 식각액 공급.",points:["선단 공정 식각액 수요 증가","국산화 대체 수혜"],risks:["원재료 조달 리스크","고객사 집중도 높음"],customers:"삼성전자, SK하이닉스"},
+"덕산테코피아":{intro:"반도체 공정용 고순도 화학 소재(HCDS 등 Si 전구체) 전문 기업.",role:"ALD·CVD 공정용 실리콘 전구체 소재 공급.",points:["선단 공정 확대로 Si 전구체 수요 증가","HCDS 국내 독점에 가까운 공급"],risks:["전구체 시장 후발 업체 진입","일본 대비 기술 격차 일부 존재"],customers:"삼성전자, SK하이닉스"},
+"하나머티리얼즈":{intro:"반도체 식각 장비용 실리콘 소모성 부품(링·전극) 전문 기업.",role:"플라즈마 식각 장비 내부에서 소모되는 Si링·Si전극 부품 공급.",points:["식각 공정 증가로 소모성 부품 교체 수요 지속 성장","미국·일본 대비 가격 경쟁력"],risks:["신규 경쟁사 진입으로 단가 하락","식각 장비 청소 주기 연장 기술 개발 시 수요 감소"],customers:"삼성전자, SK하이닉스, 글로벌 반도체"},
+"티씨케이":{intro:"반도체 식각 장비용 SiC(실리콘카바이드) 부품 전문 기업.",role:"플라즈마 식각 장비 내 SiC 링·포커스링 등 소모성 부품 공급.",points:["SiC 링 글로벌 점유율 1위","식각 공정 증가로 소모성 부품 교체 주기 단축"],risks:["경쟁사의 SiC 부품 기술 향상","고객사 직접 생산 전환 가능성"],customers:"삼성전자, SK하이닉스, 램리서치"},
+"원익QnC":{intro:"반도체 공정용 쿼츠(석영) 부품 및 세라믹 부품 전문 기업. 원익 계열.",role:"반도체 열처리·CVD 장비 내부에 사용되는 고순도 쿼츠 부품 공급.",points:["쿼츠 부품 국내 점유율 1위","반도체 투자 확대 시 소모성 부품 수요 증가"],risks:["중국 쿼츠 업체의 저가 경쟁","원재료(고순도 석영) 조달 리스크"],customers:"삼성전자, SK하이닉스"},
+"에스앤에스텍":{intro:"반도체 포토마스크 소재인 블랭크마스크(Blank Mask) 국내 유일 생산 기업.",role:"포토 공정에서 회로 패턴을 담는 포토마스크의 원재료(블랭크마스크) 공급.",points:["블랭크마스크 국내 독점 생산","EUV 마스크 블랭크 개발로 성장 기대"],risks:["HOYA·신에쓰 등 일본 업체 대비 기술 격차","EUV 블랭크마스크 양산 일정 지연 가능성"],customers:"삼성전자, SK하이닉스, 동부하이텍"},
+"리노공업":{intro:"반도체 테스트용 소켓 및 인터페이스 전문 기업. 핀 구조 IC 소켓 국내 1위.",role:"반도체 전기 테스트 시 칩과 테스터를 연결하는 테스트 소켓 공급.",points:["AI·HBM 등 고성능 반도체 증가로 테스트 소켓 수요 증가","높은 수익성(영업이익률 30%+)"],risks:["소켓 시장 경쟁 심화","반도체 테스트 외주 축소 시 수요 감소"],customers:"퀄컴, 엔비디아, 삼성전자 등"},
+"ISC":{intro:"반도체 테스트용 실리콘 러버 소켓(SRS) 전문 기업.",role:"번인(Burn-in) 테스트 및 기능 테스트용 실리콘 소켓 공급.",points:["HBM·DDR5 등 고성능 메모리 테스트 소켓 수요 증가","실리콘 러버 소켓 분야 글로벌 점유율 확대"],risks:["리노공업 등 경쟁사와의 시장 경쟁","반도체 업황 하락 시 테스트 물량 감소"],customers:"삼성전자, SK하이닉스, Micron"},
+"티에스이":{intro:"반도체 테스트용 프로브카드 및 번인소켓 전문 기업.",role:"웨이퍼 레벨 테스트용 프로브카드 공급.",points:["AI 반도체·HBM 수요 증가로 프로브카드 시장 성장","국내 프로브카드 시장 점유율 상위"],risks:["폼팩터·에코프로브 등 경쟁사 기술 추격","반도체 투자 사이클에 연동"],customers:"삼성전자, SK하이닉스"},
+"티에프이":{intro:"반도체 테스트용 소켓 및 커넥터 전문 기업.",role:"IC 소켓 및 테스트용 인터페이스 부품 공급.",points:["반도체 고집적화로 소켓 정밀도 수요 증가","다품종 소량 생산 역량으로 특수 소켓 공급"],risks:["리노공업·ISC 대비 브랜드 인지도 낮음","고객사 집중 리스크"],customers:"삼성전자, SK하이닉스"},
+"한미반도체":{intro:"반도체 후공정용 EMI 차폐(Shield Dicing)·TC본더 장비 글로벌 1위.",role:"HBM 등 고성능 반도체 TC본딩 및 반도체 절단·패키징 장비 공급.",points:["HBM TC본더 글로벌 독점 공급으로 엔비디아향 수혜","HBM 수요 폭발적 성장 최대 수혜주"],risks:["HBM 수요 둔화 시 집중 리스크","특정 공정 장비 집중으로 대체 기술 등장 가능성"],customers:"SK하이닉스, 삼성전자"},
+"한화비전":{intro:"반도체 후공정 본딩 장비 및 보안 카메라 전문 기업. 한화그룹 계열.",role:"플립칩 본딩 등 반도체 패키징 장비 공급.",points:["반도체 패키징 고도화로 본딩 장비 수요 증가","보안카메라 AI 솔루션으로 사업 다각화"],risks:["한미반도체와의 TC본더 시장 경쟁","한화그룹 사업 재편 리스크"],customers:"삼성전자, 글로벌 OSAT"},
+"하나마이크론":{intro:"반도체 후공정 패키징(OSAT) 전문 기업.",role:"삼성전자 등에서 받은 웨이퍼를 패키징·테스트하는 후공정 전문.",points:["HBM 패키징 수요 증가로 수혜","삼성전자 후공정 협력사로 안정적 물량"],risks:["OSAT 업황 경기 민감성","중국 OSAT 업체 저가 경쟁"],customers:"삼성전자, SK하이닉스"},
+"SFA반도체":{intro:"반도체 후공정 패키징(OSAT) 및 리드프레임 전문 기업.",role:"반도체 칩 패키징 및 리드프레임 공급.",points:["차량용·산업용 패키징 수요 증가","리드프레임 국내 점유율 선두"],risks:["패키징 업황 변동성","고부가 패키징(어드밴스드) 전환 투자 부담"],customers:"삼성전자, TI, 인피니온"},
+"네패스":{intro:"반도체 후공정 팬아웃(Fan-out) 패키징 전문 기업.",role:"Fan-out WLP 등 고난이도 패키징 공정 전문.",points:["팬아웃 패키징 시장 성장으로 수혜","5G·AI 반도체 패키징 기술 확보"],risks:["TSMC InFO 등 글로벌 선두 대비 점유율 낮음","기술 전환 투자 부담"],customers:"삼성전자, 퀄컴"},
+"LB세미콘":{intro:"LG그룹 계열 반도체 후공정 패키징(OSAT) 전문 기업.",role:"반도체 칩 패키징 및 모듈 조립 전문.",points:["LG전자 납품으로 안정적 매출 기반","차량용·가전용 반도체 패키징 수요 증가"],risks:["LG전자 의존도 높은 고객 집중 리스크","경쟁 OSAT 대비 규모 열위"],customers:"LG전자, LG이노텍"},
+"테크윙":{intro:"반도체 핸들러(Handler) 장비 국내 1위 기업.",role:"반도체 테스트 공정에서 칩을 자동으로 이송·배치하는 핸들러 장비 공급.",points:["메모리 반도체 증산 시 핸들러 수요 증가","테스터 연계로 후공정 풀 라인 공급 가능"],risks:["어드밴텍·코스텍 등 경쟁사와의 경쟁","반도체 후공정 투자 사이클 의존"],customers:"삼성전자, SK하이닉스, Micron"},
+"인텍플러스":{intro:"반도체·디스플레이 외관 검사 장비 전문 기업.",role:"후공정 패키징 후 반도체 외관 결함을 검출하는 비전 검사 장비 공급.",points:["반도체·디스플레이 복수 고객군으로 안정성","AI 기반 검사 고도화로 경쟁력 강화"],risks:["글로벌 외관 검사 장비사와의 경쟁","검사 정밀도 기준 강화로 R&D 비용 증가"],customers:"삼성전자, LG디스플레이, SK하이닉스"},
+"고영":{intro:"반도체·PCB 납땜 검사(SPI·AOI·AXI) 장비 글로벌 1위.",role:"PCB 납땜 및 부품 실장 품질을 3D 방식으로 검사하는 장비 공급.",points:["SMT 공정 전 세계 확산으로 글로벌 시장 성장","AI·자율주행차 PCB 수요 증가로 검사 장비 수요 확대"],risks:["환율 변동에 따른 수출 실적 변동","중국 스마트폰 생산 감소 시 SMT 검사 수요 감소"],customers:"삼성전기, LG전자, 글로벌 EMS"},
+"와이씨":{intro:"반도체 메모리 테스터 전문 기업.",role:"DRAM·NAND 반도체의 전기적 특성을 검사하는 테스터 장비 공급.",points:["메모리 반도체 생산량 증가로 테스터 수요 확대","국산 테스터로 어드밴테스트 대비 원가 경쟁력"],risks:["어드밴테스트·테라다인 글로벌 테스터 업체와의 기술 격차","특정 메모리 업체 의존도"],customers:"삼성전자, SK하이닉스"},
+"디아이":{intro:"반도체 번인(Burn-in) 테스트 장비 및 소켓 전문 기업.",role:"반도체 초기 불량을 사전에 걸러내는 번인 테스트 장비 공급.",points:["반도체 신뢰성 테스트 강화로 번인 장비 수요 증가","메모리·시스템반도체 번인 모두 대응"],risks:["번인 테스트 생략 트렌드 확산 가능성","중소형 기업으로 대규모 수주 수행 능력 한계"],customers:"삼성전자, SK하이닉스"},
+"네오셈":{intro:"반도체 메모리 테스터·번인 시스템 전문 기업.",role:"메모리 반도체 기능 테스트 및 스트레스 테스트 장비 공급.",points:["HBM·DDR5 등 신규 메모리 테스트 장비 공급","메모리 반도체 호황 시 테스트 물량 증가"],risks:["어드밴테스트 등 외산 테스터 의존도 높은 고객사 공략 어려움","소규모 업체로 R&D 투자 부담"],customers:"삼성전자, SK하이닉스"},
+"엑시콘":{intro:"반도체 테스터 전문 기업. 메모리 테스터 국산화 추진.",role:"메모리·OLED 반도체 테스트 장비 공급.",points:["국내 메모리 테스터 국산화 선두","어드밴테스트 대비 가격 경쟁력"],risks:["글로벌 테스터 업체 대비 기술 완성도 격차","고객 신뢰 확보까지 장기간 소요"],customers:"삼성전자, SK하이닉스"},
+"두산테스나":{intro:"반도체 웨이퍼·패키지 테스트 외주(OSAT·테스트 하우스) 전문 기업. 두산 계열.",role:"팹리스 및 IDM이 제조한 반도체의 전기적 성능 검사를 외주로 수행.",points:["시스템반도체 테스트 수요 증가","팹리스 확대로 외주 테스트 시장 성장"],risks:["삼성전자·SK하이닉스 내재화 확대 시 외주 물량 감소","테스트 하우스 경쟁 심화"],customers:"삼성전자, 국내외 팹리스"},
+"유니테스트":{intro:"반도체 메모리 모듈 테스터 전문 기업.",role:"DRAM 모듈(DDR4·DDR5)의 시스템 레벨 테스트 장비 공급.",points:["DDR5 전환으로 신규 테스터 수요 발생","HBM 모듈 테스트 장비로 사업 확장"],risks:["메모리 업황에 직접 연동","중소형 기업으로 글로벌 점유율 낮음"],customers:"삼성전자, SK하이닉스, Micron"},
+"삼성전기":{intro:"MLCC·카메라모듈·반도체 패키지 기판(FC-BGA) 전문 기업. 삼성 계열.",role:"반도체 칩을 탑재하는 고밀도 FC-BGA 기판 및 전자부품 공급.",points:["FC-BGA 기판 수요 급증으로 고부가 사업 성장","AI 서버용 MLCC·기판 수요 증가"],risks:["스마트폰·IT 수요 변동성","기판 경쟁사(LG이노텍, 대덕전자) 증설"],customers:"삼성전자, 퀄컴, 엔비디아"},
+"대덕전자":{intro:"반도체 패키지 기판(FC-BGA·메모리기판) 및 PCB 전문 기업.",role:"반도체 칩을 패키징하는 FC-BGA 기판 및 고다층 PCB 공급.",points:["FC-BGA·MLB 기판 국내 선두 업체","AI 서버 기판 수요 증가 수혜"],risks:["기판 공급 과잉 우려","삼성전자 기판 내재화 리스크"],customers:"삼성전자, SK하이닉스, 인텔"},
+"LG이노텍":{intro:"카메라모듈·반도체 기판(FC-BGA)·전장부품 전문 기업. LG 계열.",role:"반도체 패키지 기판(FC-BGA) 및 아이폰 카메라모듈 공급.",points:["아이폰 카메라모듈 독점 공급으로 안정 매출","FC-BGA 기판 사업 확장으로 고부가 성장"],risks:["아이폰 생산 변동에 따른 실적 변동성","애플 의존도 높음"],customers:"애플, 삼성전자"},
+"코리아써키트":{intro:"반도체 패키지 기판(BGA·CSP) 및 PCB 전문 기업.",role:"반도체 패키지용 BGA 기판 및 통신·가전용 PCB 공급.",points:["메모리 반도체 패키지 기판 공급","RF·통신 기판 사업 병행"],risks:["기판 단가 하락 압력","중국 PCB 업체 가격 경쟁"],customers:"삼성전자, SK하이닉스"},
+"심텍":{intro:"반도체 메모리 패키지 기판(FBGA·MCP) 국내 1위 기업.",role:"DRAM·NAND 패키지에 사용되는 메모리 기판 공급.",points:["HBM·LPDDR5 기판 수요 급증으로 수혜","메모리 기판 국내 독보적 점유율"],risks:["메모리 업황 사이클에 직결","DRAM 기판 단가 인하 압력"],customers:"삼성전자, SK하이닉스, Micron"},
+"티엘비":{intro:"반도체 메모리 패키지 기판 전문 기업. 심텍과 경쟁.",role:"DRAM·낸드 메모리 반도체 패키지 기판 공급.",points:["HBM·고용량 메모리 기판 수요 증가","심텍 대비 낮은 밸류로 상대적 매력"],risks:["심텍 대비 기술력·점유율 열위","메모리 기판 단가 하락 리스크"],customers:"삼성전자, SK하이닉스"},
+"해성디에스":{intro:"반도체 리드프레임·메모리 기판 및 패키지 기판 전문 기업.",role:"아날로그·전력반도체용 리드프레임 및 메모리 기판 공급.",points:["차량용·전력반도체 리드프레임 수요 증가","메모리 기판 사업 병행으로 다각화"],risks:["리드프레임 단가 하락","메모리 기판 업황 변동"],customers:"삼성전자, TI, ON세미컨덕터"},
+"이수페타시스":{intro:"반도체·통신 서버용 MLB(다층 인쇄회로기판) 전문 기업.",role:"고주파·고속 신호 처리용 다층 PCB 공급.",points:["AI 서버용 고다층 PCB 수요 폭증으로 수혜","엔비디아 GPU 서버 기판 공급"],risks:["특정 고객 집중 리스크","고다층 MLB 경쟁사 진입"],customers:"엔비디아, 삼성전자"},
+"두산":{intro:"산업용 소재·동박적층판(CCL) 및 건설·기계 복합 기업. 두산그룹 지주 성격.",role:"반도체 기판 원재료인 동박적층판(CCL) 공급.",points:["AI 서버 확대로 고주파용 CCL 수요 증가","CCL 국내 시장 점유율 선두"],risks:["그룹 전반의 구조조정 리스크","두산에너빌리티 등 계열사 이슈 연동"],customers:"대덕전자, 이수페타시스, PCB 제조업체"},
+"비에이치":{intro:"스마트폰·태블릿용 FPCB(연성인쇄회로기판) 전문 기업.",role:"스마트폰 디스플레이·배터리 연결용 연성 PCB 공급.",points:["아이폰 FPCB 독점 공급으로 안정적 매출","폴더블폰 확산으로 FPCB 수요 증가"],risks:["애플 생산 물량에 직결","아이폰 의존도 높아 비수기 실적 변동"],customers:"애플, 삼성전자"},
+"인터플렉스":{intro:"FPCB(연성인쇄회로기판) 전문 기업. 스마트폰·전장 시장 공급.",role:"스마트폰·카메라모듈·차량용 FPCB 공급.",points:["차량용 전장 FPCB 수요 성장","삼성·LG 양쪽 공급으로 고객 다각화"],risks:["중국 FPCB 업체와의 가격 경쟁","스마트폰 판매 부진 시 수요 감소"],customers:"삼성전자, LG전자"},
+"뉴프렉스":{intro:"FPCB(연성인쇄회로기판) 및 RF용 연성 기판 전문 기업.",role:"통신용·웨어러블용 FPCB 공급.",points:["5G 안테나·웨어러블 기기 FPCB 수요 증가","RF 특수 FPCB 기술 보유"],risks:["소규모 기업으로 대형 고객 수주 경쟁력 한계","범용 FPCB 시장 단가 하락"],customers:"삼성전자, 통신장비 업체"},
+"네오티스":{intro:"PCB 기판 검사 장비 전문 기업.",role:"PCB 제조 후 품질 검사 장비 공급.",points:["AI 서버·전장용 PCB 품질 기준 강화로 검사 장비 수요 증가"],risks:["검사 장비 시장 내 경쟁","소규모 기업 리스크"],customers:"대덕전자, PCB 제조업체"},
+"기가비스":{intro:"반도체 기판·PCB 비접촉 검사 장비 전문 기업. AOI 기술 보유.",role:"PCB·반도체 기판 결함을 비접촉 방식으로 검출하는 장비 공급.",points:["FC-BGA·MLB 기판 수요 증가로 검사 장비 수혜","비접촉 AOI 기술 경쟁력"],risks:["기판 업황 의존","글로벌 PCB 검사 장비사와 경쟁"],customers:"대덕전자, 삼성전기, 이수페타시스"},
+"태성":{intro:"반도체 기판·PCB 레이저 가공 장비 전문 기업.",role:"PCB 비아홀 레이저 드릴링 및 커팅 장비 공급.",points:["고다층 PCB 비아홀 가공 수요 증가","레이저 장비 국산화 수혜"],risks:["글로벌 레이저 장비사와의 경쟁","기판 업황 사이클 의존"],customers:"대덕전자, PCB 제조업체"}
+};
+
+const DATA=[
+  {key:'fab',label:'팹리스/IP/설계',emoji:'💡',hdr:'hdr-fab',title:'title-fab',chip:'chip-fab',num:'num-fab',tagStyle:'background:#0a1a0a;border-color:#27500A;color:#73c44a',note:'반도체 칩 설계 → 파운드리에 제조 위탁',
+   subs:[{n:1,name:'팹리스 (칩 설계)',cos:['제주반도체','LX세미콘','파두','어보브반도체','텔레칩스']},{n:2,name:'IP (설계자산)',cos:['퀄리타스반도체','칩스앤미디어','오픈엣지테크놀로지']},{n:3,name:'디자인하우스',cos:['가온칩스','에이디테크놀로지','에이직랜드']}]},
+  {key:'foundry',label:'파운드리',emoji:'🏭',hdr:'hdr-foundry',title:'title-foundry',chip:'chip-foundry',num:'num-foundry',tagStyle:'background:#071a14;border-color:#065f46;color:#34d399',note:'팹리스 설계도 → 웨이퍼 위탁 생산 (전공정 수행)',
+   subs:[{n:1,name:'파운드리 (위탁 웨이퍼 제조)',cos:['DB하이텍']}]},
+  {key:'front',label:'전공정 장비',emoji:'⚙️',hdr:'hdr-front',title:'title-front',chip:'chip-front',num:'num-front',tagStyle:'background:#0a1828;border-color:#0C447C;color:#79c0ff',note:'파운드리 내 웨이퍼 제조 공정 순서',
+   subs:[{n:1,name:'증착 (CVD/PVD)',cos:['원익IPS','유진테크','주성엔지니어링','테스']},{n:2,name:'포토 / 노광',cos:['AP시스템','에프에스티']},{n:3,name:'식각',cos:['브이엠']},{n:4,name:'세정 / PR 제거',cos:['피에스케이','피에스케이홀딩스','제우스','코미코']},{n:5,name:'이온주입',cos:['(국내 전문 상장사 없음)']},{n:6,name:'어닐링 (열처리)',cos:['이오테크닉스','HPSP']},{n:7,name:'CMP / 연마',cos:['케이씨텍']},{n:8,name:'전공정 검사/계측',cos:['파크시스템스','넥스틴','오로스테크놀로지']},{n:9,name:'약품공급',cos:['에스티아이']},{n:10,name:'스크러버 / 칠러',cos:['GST','유니셈']}]},
+  {key:'mat',label:'부품/소재',emoji:'🧪',hdr:'hdr-mat',title:'title-mat',chip:'chip-mat',num:'num-mat',tagStyle:'background:#1a1205;border-color:#633806;color:#d29922',note:'전공정·후공정 전반에 투입되는 원재료 및 부품',
+   subs:[{n:1,name:'포토레지스트',cos:['동진쎄미켐','디엔에프']},{n:2,name:'특수가스',cos:['후성','원익머트리얼즈']},{n:3,name:'식각액 / 전구체',cos:['한솔케미칼','솔브레인','레이크머티리얼즈','이앤에프테크놀로지','덕산테코피아']},{n:4,name:'실리콘 부품 / SiC 링',cos:['하나머티리얼즈','티씨케이']},{n:5,name:'쿼츠 부품',cos:['원익QnC']},{n:6,name:'블랭크마스크',cos:['에스앤에스텍']},{n:7,name:'테스트 소켓',cos:['리노공업','ISC','티에스이','티에프이']}]},
+  {key:'back',label:'후공정 장비 (OSAT)',emoji:'🔧',hdr:'hdr-back',title:'title-back',chip:'chip-back',num:'num-back',tagStyle:'background:#14082e;border-color:#3C3489;color:#c5a9ff',note:'웨이퍼 절단 → 패키징 → 검사 순서',
+   subs:[{n:1,name:'본딩 / 다이싱',cos:['한미반도체','한화비전']},{n:2,name:'몰딩 / 패키징',cos:['하나마이크론','SFA반도체','네패스','LB세미콘']},{n:3,name:'핸들러',cos:['테크윙']},{n:4,name:'후공정 검사 / 외관',cos:['인텍플러스','고영']},{n:5,name:'테스터',cos:['와이씨','디아이','네오셈','엑시콘']},{n:6,name:'테스트 외주 (OSAT)',cos:['두산테스나','유니테스트']}]},
+  {key:'sub2',label:'기판',emoji:'🔌',hdr:'hdr-sub2',title:'title-sub2',chip:'chip-sub2',num:'num-sub2',tagStyle:'background:#280a06;border-color:#712B13;color:#f0a090',note:'칩이 실장되는 기판 — 후공정 패키징에 사용',
+   subs:[{n:1,name:'FC-BGA (고밀도 패키지)',cos:['삼성전기','대덕전자','LG이노텍','코리아써키트']},{n:2,name:'메모리 기판',cos:['심텍','티엘비','해성디에스']},{n:3,name:'MLB (다층 인쇄회로)',cos:['이수페타시스']},{n:4,name:'CCL (동박 적층판)',cos:['두산']},{n:5,name:'FPCB (연성 인쇄회로)',cos:['비에이치','인터플렉스','뉴프렉스']},{n:6,name:'PCB 장비/검사',cos:['네오티스','기가비스','태성']}]}
+];
+
+const stockMeta={};
+DATA.forEach(cat=>cat.subs.forEach(sub=>sub.cos.forEach(co=>{if(!co.startsWith('(')) stockMeta[co]={cat:cat.label,sub:sub.name,tagStyle:cat.tagStyle,emoji:cat.emoji,key:cat.key}})));
+
+let activeFlow=null,searchQ='';
+
+function render(){
+  const grid=document.getElementById('grid');
+  grid.innerHTML='';
+  const q=searchQ.toLowerCase();
+  let total=0;
+  DATA.forEach(cat=>{
+    const allCos=cat.subs.flatMap(s=>s.cos).filter(c=>!c.startsWith('('));
+    total+=allCos.length;
+    const flowOk=!activeFlow||cat.key===activeFlow;
+    const searchOk=!q||cat.subs.flatMap(s=>s.cos).some(c=>c.toLowerCase().includes(q));
+    if(!flowOk&&!searchOk) return;
+    const card=document.createElement('div');
+    card.className='cat'+((!flowOk||!searchOk)?' dimmed':'');
+    let subsHtml='';
+    cat.subs.forEach(sub=>{
+      const chips=sub.cos.map(c=>{
+        if(c.startsWith('(')) return `<span style="font-size:12px;color:var(--text3);font-style:italic;padding:4px 0;display:block">${c}</span>`;
+        const m=q&&c.toLowerCase().includes(q);
+        return `<span class="chip ${cat.chip}${m?' matched':''}" onclick="openStock('${c}')">${c}</span>`;
+      }).join('');
+      subsHtml+=`<div class="sub"><div class="sub-title"><span class="sub-num ${cat.num}">${sub.n}</span>${sub.name}</div><div class="chips">${chips}</div></div>`;
+    });
+    card.innerHTML=`<div class="cat-hdr ${cat.hdr}"><div class="cat-title ${cat.title}">${cat.emoji} ${cat.label}</div><span class="cat-count">${allCos.length}종목</span></div><div class="cat-note">${cat.note}</div><div class="cat-body">${subsHtml}</div>`;
+    grid.appendChild(card);
+  });
+  document.getElementById('s-total').textContent=total;
+}
+
+function openStock(name){
+  const meta=stockMeta[name]||{};
+  const info=STOCK_INFO[name];
+  document.getElementById('mName').textContent=name;
+  document.getElementById('mTags').innerHTML=`<span class="modal-tag" style="${meta.tagStyle||''}">${meta.emoji||''} ${meta.cat||''}</span><span class="modal-tag" style="background:#21262d;border-color:var(--border);color:var(--text2)">${meta.sub||''}</span>`;
+
+  if(!info){
+    document.getElementById('mBody').innerHTML=`
+      <div class="no-data">📋 상세 정보 준비 중입니다</div>
+      <div class="divider"></div>
+      <div class="action-btns">${naverBtn(name)}${krxBtn(name)}</div>`;
+  } else {
+    const pts=info.points.map(p=>`<li>${p}</li>`).join('');
+    const rsks=info.risks.map(r=>`<li>${r}</li>`).join('');
+    document.getElementById('mBody').innerHTML=`
+      <div class="info-block">
+        <div class="info-label">📌 기업 핵심 소개</div>
+        <div class="info-text">${info.intro}</div>
+      </div>
+      <div class="info-block">
+        <div class="info-label">🔗 밸류체인 역할</div>
+        <div class="info-text">${info.role}</div>
+      </div>
+      <div class="info-block">
+        <div class="info-label">💡 투자 포인트</div>
+        <ul class="points-list">${pts}</ul>
+      </div>
+      <div class="info-block">
+        <div class="info-label">⚠️ 주요 리스크</div>
+        <ul class="points-list risks-list">${rsks}</ul>
+      </div>
+      <div class="info-block">
+        <div class="info-label">🏢 주요 고객사</div>
+        <div class="customers-badge">🏭 ${info.customers}</div>
+      </div>
+      <div class="divider"></div>
+      <div class="action-btns">${naverBtn(name)}${krxBtn(name)}</div>`;
+  }
+  document.getElementById('modalBg').classList.add('show');
+}
+
+function naverBtn(n){
+  const url = 'https://search.naver.com/search.naver?query=' + encodeURIComponent(n + ' 주가');
+  return `<a class="btn btn-naver" href="${url}" target="_blank" rel="noopener">📈 네이버 주가검색</a>`;
+}
+function krxBtn(n){
+  const url = 'https://www.google.com/search?q=' + encodeURIComponent(n + ' 주가 종목분석');
+  return `<a class="btn btn-krx" href="${url}" target="_blank" rel="noopener">🔍 구글 종목검색</a>`;
+}
+function closeBg(e){if(e.target===document.getElementById('modalBg')) closeModal()}
+function closeModal(){document.getElementById('modalBg').classList.remove('show')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape') closeModal()});
+function filterFlow(key){
+  activeFlow=activeFlow===key?null:key;
+  document.querySelectorAll('.flow-box,.flow-support-box').forEach(b=>b.classList.remove('active'));
+  if(activeFlow) document.getElementById('flow-'+activeFlow)?.classList.add('active');
+  render();
+}
+function doSearch(v){searchQ=v;render()}
+function clearAll(){activeFlow=null;searchQ='';document.getElementById('search').value='';document.querySelectorAll('.flow-box,.flow-support-box').forEach(b=>b.classList.remove('active'));render()}
+render();
+</script>
+</body>
+</html>
